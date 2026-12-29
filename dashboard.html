@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Dashboard | Arise and Shine College</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#0f172a;color:#e2e8f0}
+button{cursor:pointer;border:none}
+input,select{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #334155;border-radius:10px;font-size:15px;background:#1e293b;color:#f1f5f9}
+label{font-size:14px;font-weight:bold;color:#cbd5e1}
+.hidden{display:none}
+header{background:#111c30;padding:15px 5%;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;border-bottom:1px solid #1e293b}
+header b{font-size:18px;color:#f8fafc}
+.burger{background:#1e293b;color:#fff;font-size:24px;padding:6px 14px;border-radius:10px}
+.drawer{position:fixed;top:0;left:-290px;width:275px;height:100%;background:#111c30;z-index:30;transition:.3s;padding:22px;box-shadow:10px 0 30px #0008;overflow-y:auto}
+.drawer.open{left:0}
+.drawer h3{color:#38bdf8;margin-bottom:16px}
+.drawer button{display:block;width:100%;text-align:left;padding:13px 14px;margin-bottom:8px;border-radius:10px;background:#1e293b;color:#e2e8f0;font-weight:bold;font-size:15px}
+.drawer .logout{background:#7f1d1d;color:#fecaca}
+.overlay{position:fixed;inset:0;background:#000a;z-index:25}
+main{padding:22px 5%;max-width:1100px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:16px}
+.box{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:20px}
+.box h3{color:#94a3b8;font-size:13px;margin-bottom:8px;letter-spacing:1px}
+.big{font-size:28px;font-weight:bold;color:#f8fafc}
+.red{color:#f87171}.green{color:#4ade80}.blue{color:#38bdf8}
+.panel{background:#1e293b;border:1px solid #334155;border-radius:16px;padding:24px;margin-top:18px;overflow-x:auto}
+.panel h2{color:#f8fafc;margin-bottom:10px}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px;min-width:480px}
+th,td{padding:11px;border-bottom:1px solid #334155;text-align:left}
+th{background:#0f172a;color:#38bdf8}
+.btn{padding:11px 18px;border-radius:10px;background:#0284c7;color:#fff;font-weight:bold;margin:12px 8px 0 0}
+.btn2{background:#0d9488}.btn3{background:#16a34a}
+.badge{padding:5px 12px;border-radius:14px;font-size:13px;font-weight:bold}
+.ok{background:#14532d;color:#86efac}.no{background:#7f1d1d;color:#fecaca}
+.notice{border-left:4px solid #f59e0b;background:#29200e;padding:14px;border-radius:8px;margin-top:12px;color:#fde68a}
+.avatar{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#0284c7,#14b8a6);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold;color:#fff;margin-bottom:12px}
+.progress{height:12px;background:#0f172a;border-radius:8px;overflow:hidden;margin-top:10px}
+.progress div{height:100%;background:linear-gradient(90deg,#0284c7,#14b8a6)}
+@media(max-width:600px){.big{font-size:24px}header b{font-size:16px}}
+</style>
+</head>
+<body>
+
+<header>
+<button class="burger" onclick="toggleMenu(true)">☰</button>
+<b>🎓 Arise and Shine College</b>
+</header>
+
+<div id="overlay" class="overlay hidden" onclick="toggleMenu(false)"></div>
+<aside id="drawer" class="drawer">
+<h3 id="menuHello">Menu</h3>
+<button onclick="page('home')">🏠 Dashboard</button>
+<button onclick="page('profile')">👤 My Profile</button>
+<button onclick="page('fees')">💰 Fees and Statement</button>
+<button onclick="page('results')">📊 Results / Transcript</button>
+<button onclick="page('exams')">📝 Exam Registration</button>
+<button onclick="page('reporting')">✅ Semester Reporting</button>
+<button onclick="page('timetable')">🕒 Timetable</button>
+<button onclick="page('courses')">📚 My Course Units</button>
+<button onclick="page('contact')">📩 Contact College</button>
+<button class="logout" onclick="logout()">🚪 Logout</button>
+</aside>
+
+<main>
+<section id="p-home">
+<div class="grid">
+<div class="box"><div class="avatar" id="avatar">S</div><div class="big" id="dName" style="font-size:22px"></div><p id="dAdm"></p><p id="dCourse" class="blue"></p><p id="dLevel"></p></div>
+<div class="box"><h3>FEE BALANCE</h3><div class="big red">KSh 12,500</div><p>Total fees: KSh 67,000<br>Paid: KSh 54,500</p><div class="progress"><div style="width:81%"></div></div><p style="margin-top:8px">81% paid</p></div>
+<div class="box"><h3>SEMESTER REPORTING</h3><p id="reportStatus"></p></div>
+<div class="box"><h3>EXAM STATUS</h3><p id="examStatus">Not registered yet</p></div>
+</div>
+<div class="panel">
+<h2>📢 College Notices</h2>
+<div class="notice"><b>Reporting:</b> Pay at least KSh 20,000, then report online for your semester.</div>
+<div class="notice"><b>Fees:</b> Clear at least 70% of KSh 67,000 to download your exam card.</div>
+<div class="notice"><b>Attachment:</b> Diploma and Certificate students, submit attachment letters to your HOD.</div>
+</div>
+</section>
+
+<section id="p-profile" class="hidden">
+<div class="panel">
+<h2>👤 My Profile</h2>
+<div class="avatar" id="avatar2">S</div>
+<label>Full Name</label><input id="pfName">
+<label>Email</label><input id="pfEmail" type="email">
+<label>Phone Number</label><input id="pfPhone">
+<label>Level of Study</label>
+<select id="pfLevel" onchange="fillCourses()">
+<option value="Artisan">Artisan - 6 Months</option>
+<option value="Certificate">Certificate - 2 Years</option>
+<option value="Diploma">Diploma - 3 Years</option>
+</select>
+<label>Course</label><select id="pfCourse"></select>
+<label>Admission Number (cannot change)</label><input id="pfAdm" disabled>
+<button class="btn btn3" onclick="saveProfile()">💾 Save Changes</button>
+<p id="pfMsg" style="margin-top:12px" class="green"></p>
+</div>
+</section>
+
+<section id="p-fees" class="hidden">
+<div class="panel">
+<h2>💰 Fee Statement</h2>
+<table>
+<tr><th>Date</th><th>Description</th><th>Amount</th><th>Balance</th></tr>
+<tr><td>05 Jan 2026</td><td>Semester Fees</td><td>KSh 67,000</td><td>KSh 67,000</td></tr>
+<tr><td>08 Jan 2026</td><td>M-Pesa Payment</td><td>- KSh 35,000</td><td>KSh 32,000</td></tr>
+<tr><td>02 Feb 2026</td><td>Bank Payment</td><td>- KSh 19,500</td><td>KSh 12,500</td></tr>
+</table>
+<button class="btn" onclick="downloadDoc('Fee Statement',feeHTML())">⬇ Download Statement PDF</button>
+<a href="https://wa.me/254711367728" target="_blank"><button class="btn btn3">Ask on WhatsApp</button></a>
+</div>
+</section>
+
+<section id="p-results" class="hidden">
+<div class="panel">
+<h2>📊 Results</h2>
+<table>
+<tr><th>Unit</th><th>Marks</th><th>Grade</th><th>Remark</th></tr>
+<tr><td>Communication Skills</td><td>78</td><td>A-</td><td>Very Good</td></tr>
+<tr><td>ICT / Computer Applications</td><td>85</td><td>A</td><td>Excellent</td></tr>
+<tr><td>Entrepreneurship</td><td>74</td><td>B+</td><td>Good</td></tr>
+<tr><td>Core Unit 1</td><td>80</td><td>A-</td><td>Very Good</td></tr>
+<tr><td>Core Unit 2</td><td>69</td><td>B</td><td>Good</td></tr>
+<tr><td>Research Project</td><td>82</td><td>A</td><td>Excellent</td></tr>
+</table>
+<p style="margin-top:14px"><b>Mean Grade: A- &nbsp;|&nbsp; GPA: 3.7</b></p>
+<button class="btn" onclick="downloadDoc('Report Card',resultHTML())">⬇ Download Report Card PDF</button>
+<button class="btn btn2" onclick="downloadDoc('Transcript',resultHTML())">⬇ Download Transcript PDF</button>
+</div>
+</section>
+
+<section id="p-exams" class="hidden">
+<div class="panel">
+<h2>📝 Exam Registration</h2>
+<p style="margin:10px 0">Tick the units you are sitting for this semester.</p>
+<div id="unitChecks"></div>
+<button class="btn" onclick="registerExams()">Register for Exams</button>
+<button class="btn btn2" onclick="downloadDoc('Exam Card',examHTML())">⬇ Download Exam Card PDF</button>
+<p id="examMsg" style="margin-top:12px"></p>
+</div>
+</section>
+
+<section id="p-reporting" class="hidden">
+<div class="panel">
+<h2>✅ Semester Reporting</h2>
+<p style="margin-bottom:14px">To report, you must first pay at least <b class="green">KSh 20,000</b> of your fees.</p>
+<label>Select Semester</label>
+<select id="repSemester"></select>
+<label>Accommodation</label>
+<select id="repStay">
+<option value="Hostel">🏫 Hostel - Staying in School</option>
+<option value="Commuter">🚌 Commuter - Staying Outside</option>
+</select>
+<label>Amount Paid (KSh)</label>
+<input id="repAmount" type="number" placeholder="e.g. 20000">
+<label>M-Pesa Transaction Code</label>
+<input id="repCode" placeholder="e.g. QK7X2P9LMN">
+<button class="btn btn3" onclick="reportOnline()">Pay and Report Online</button>
+<p id="repMsg" style="margin-top:14px"></p>
+<table>
+<tr><th>Semester</th><th>Status</th><th>Staying</th><th>Date</th></tr>
+<tr><td id="repSemCell">-</td><td id="term2Cell"><span class="badge no">Not Reported</span></td><td id="repStayCell">-</td><td id="term2Date">-</td></tr>
+</table>
+</div>
+</section>
+
+<section id="p-timetable" class="hidden">
+<div class="panel">
+<h2>🕒 Class Timetable</h2>
+<table>
+<tr><th>Day</th><th>8:00 AM</th><th>10:00 AM</th><th>12:00 PM</th><th>2:00 PM</th></tr>
+<tr><td>Monday</td><td>Core Unit 1</td><td>ICT</td><td>Communication</td><td>Library</td></tr>
+<tr><td>Tuesday</td><td>Core Unit 2</td><td>Entrepreneurship</td><td>Core Unit 1</td><td>Practical</td></tr>
+<tr><td>Wednesday</td><td>ICT</td><td>Core Unit 2</td><td>Research</td><td>Core Unit 1</td></tr>
+<tr><td>Thursday</td><td>Communication</td><td>Core Unit 1</td><td>Practical</td><td>Clubs</td></tr>
+<tr><td>Friday</td><td>Entrepreneurship</td><td>Core Unit 2</td><td>Research</td><td>CATs</td></tr>
+</table>
+</div>
+</section>
+
+<section id="p-courses" class="hidden">
+<div class="panel">
+<h2>📚 My Course</h2>
+<p id="courseInfo" style="line-height:1.9"></p>
+<h2 style="margin-top:20px">Units This Semester</h2>
+<table>
+<tr><th>Code</th><th>Unit Name</th><th>Lecturer</th></tr>
+<tr><td>CU101</td><td>Communication Skills</td><td>Madam Achieng</td></tr>
+<tr><td>ICT102</td><td>Computer Applications</td><td>Mr. Otieno</td></tr>
+<tr><td>ENT103</td><td>Entrepreneurship</td><td>Madam Wanjiru</td></tr>
+<tr><td>CORE104</td><td>Core Unit 1</td><td>Mr. Kamau</td></tr>
+<tr><td>CORE105</td><td>Core Unit 2</td><td>Madam Njeri</td></tr>
+<tr><td>RES106</td><td>Research Project</td><td>Dr. Mwangi</td></tr>
+</table>
+</div>
+</section>
+
+<section id="p-contact" class="hidden">
+<div class="panel">
+<h2>📩 Contact the College</h2>
+<p style="margin:12px 0">Email: <b>arise@gmail.com</b><br>Phone / WhatsApp: <b>0711 367 728</b></p>
+<label>Subject</label>
+<input id="mailSubject" placeholder="e.g. Fee balance question">
+<label>Your Message</label>
+<input id="mailBody" placeholder="Write your message here">
+<button class="btn" onclick="sendEmail()">✉️ Email the College</button>
+<a href="https://wa.me/254711367728" target="_blank"><button class="btn btn3">WhatsApp College</button></a>
+</div>
+</section>
+</main>
+
+<script>
+const COURSES={
+Artisan:["Electrical Installation","Plumbing","Welding and Fabrication","Motor Vehicle Mechanics","Hair Dressing and Beauty Therapy","Fashion Design and Tailoring","Carpentry and Joinery","Masonry","Food and Beverage Production"],
+Certificate:["Business Management","Information Technology","Social Work and Community Development","Human Resource Management","Supply Chain Management","Journalism and Mass Communication","Tourism Management","Hospitality Management","Electrical Engineering","Plumbing Technology","Fashion Design","Beauty Therapy","Nutrition and Dietetics","Community Health"],
+Diploma:["Business Management","Information Communication Technology","Computer Science","Human Resource Management","Supply Chain Management","Social Work and Community Development","Journalism and Mass Communication","Tourism and Travel Management","Hospitality Management","Electrical and Electronics Engineering","Civil Engineering","Mechanical Engineering","Automotive Engineering","Fashion Design and Garment Making","Nutrition and Dietetics","Community Health and Development","Project Management","Public Relations","Criminology and Security Studies"]
+};
+const DUR={Artisan:"6 Months",Certificate:"2 Years",Diploma:"3 Years"};
+const UNITS=["Communication Skills","ICT / Computer Applications","Entrepreneurship","Core Unit 1","Core Unit 2","Research Project"];
+
+let adm=localStorage.getItem('asc_session');
+let data=adm?localStorage.getItem('asc_'+adm):null;
+if(!data){location.href='index.html'}
+let user=JSON.parse(data);
+
+function fillCourses(){
+pfCourse.innerHTML=COURSES[pfLevel.value].map(c=>'<option>'+c+'</option>').join('');
+}
+function save(){localStorage.setItem('asc_'+user.adm,JSON.stringify(user))}
+function refresh(){
+let initial=user.name.trim()[0].toUpperCase();
+avatar.textContent=initial;avatar2.textContent=initial;
+menuHello.textContent='Hi, '+user.name.split(' ')[0];
+dName.textContent=user.name;
+dAdm.textContent='Adm No: '+user.adm;
+dCourse.textContent=user.course;
+dLevel.textContent=user.level+' · '+DUR[user.level];
+pfName.value=user.name;pfEmail.value=user.email;pfPhone.value=user.phone||'';
+pfLevel.value=user.level;fillCourses();pfCourse.value=user.course;pfAdm.value=user.adm;
+courseInfo.innerHTML='<b>Course:</b> '+user.course+'<br><b>Level:</b> '+user.level+'<br><b>Duration:</b> '+DUR[user.level]+'<br><b>Admission No:</b> '+user.adm;
+fillSemesters();updateStatus();
+}
+function fillSemesters(){
+let total=user.level==='Artisan'?1:user.level==='Certificate'?4:6;
+repSemester.innerHTML='';
+for(let i=1;i<=total;i++){repSemester.innerHTML+='<option>Semester '+i+'</option>'}
+}
+function saveProfile(){
+user.name=pfName.value.trim()||user.name;
+user.email=pfEmail.value.trim();user.phone=pfPhone.value.trim();
+user.level=pfLevel.value;user.course=pfCourse.value;
+save();refresh();pfMsg.textContent='✅ Profile updated successfully.';
+}
+function updateStatus(){
+reportStatus.innerHTML=user.reported?'<span class="badge ok">Reported Online</span><p style="margin-top:10px">'+user.repSemester+'<br>'+(user.repStay==='Hostel'?'🏫 Hostel':'🚌 Commuter')+'<br>Paid: KSh '+Number(user.repAmount).toLocaleString()+'</p>':'<span class="badge no">Not Reported</span>';
+if(user.reported){
+term2Cell.innerHTML='<span class="badge ok">Reported Online</span>';
+term2Date.textContent=new Date().toLocaleDateString();
+repSemCell.textContent=user.repSemester;
+repStayCell.textContent=user.repStay;
+}
+examStatus.innerHTML=user.subjects.length?'<span class="badge ok">Registered: '+user.subjects.length+' units</span>':'Not registered yet';
+}
+function toggleMenu(open){
+drawer.classList.toggle('open',open);
+overlay.classList.toggle('hidden',!open);
+}
+function page(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById('p-'+id).classList.remove('hidden');
+toggleMenu(false);window.scrollTo(0,0);
+}
+function logout(){
+localStorage.removeItem('asc_session');
+location.href='index.html';
+}
+function reportOnline(){
+let amount=Number(repAmount.value);
+if(amount<20000){repMsg.innerHTML='<span class="badge no">You must pay at least KSh 20,000 to report</span>';return}
+if(repCode.value.trim().length<6){repMsg.innerHTML='<span class="badge no">Enter a valid M-Pesa code</span>';return}
+user.reported=true;user.repSemester=repSemester.value;user.repStay=repStay.value;user.repAmount=amount;
+save();updateStatus();
+repMsg.innerHTML='<span class="badge ok">✅ Reported successfully for '+user.repSemester+' as '+user.repStay+'</span>';
+}
+function registerExams(){
+user.subjects=[...document.querySelectorAll('.subj:checked')].map(x=>x.value);
+if(!user.subjects.length){examMsg.textContent='Select at least one unit.';return}
+save();updateStatus();
+examMsg.innerHTML='<span class="badge ok">Registered for '+user.subjects.length+' units</span>';
+}
+function sendEmail(){
+location.href='mailto:arise@gmail.com?subject='+encodeURIComponent(mailSubject.value||'Student Enquiry')+'&body='+encodeURIComponent(mailBody.value+'\n\nFrom: '+user.name+' ('+user.adm+')');
+}
+function head(title){return '<div style="text-align:center;border-bottom:3px solid #0284c7;padding-bottom:14px"><h1 style="color:#075985">🎓 Arise and Shine College</h1><p>arise@gmail.com | 0711 367 728</p><h2>'+title+'</h2></div><p style="margin:16px 0"><b>Name:</b> '+user.name+'<br><b>Adm No:</b> '+user.adm+'<br><b>Course:</b> '+user.course+' ('+user.level+', '+DUR[user.level]+')<br><b>Date:</b> '+new Date().toLocaleDateString()+'</p>'}
+function feeHTML(){return head('Fee Statement')+'<table border="1" cellspacing="0" cellpadding="10" width="100%"><tr><th>Description</th><th>Amount</th></tr><tr><td>Total Fees</td><td>KSh 67,000</td></tr><tr><td>Paid</td><td>KSh 54,500</td></tr><tr><td><b>Balance</b></td><td><b>KSh 12,500</b></td></tr></table>'}
+function resultHTML(){return head('Transcript')+'<table border="1" cellspacing="0" cellpadding="10" width="100%"><tr><th>Unit</th><th>Marks</th><th>Grade</th></tr><tr><td>Communication Skills</td><td>78</td><td>A-</td></tr><tr><td>ICT</td><td>85</td><td>A</td></tr><tr><td>Entrepreneurship</td><td>74</td><td>B+</td></tr><tr><td>Core Unit 1</td><td>80</td><td>A-</td></tr><tr><td>Core Unit 2</td><td>69</td><td>B</td></tr><tr><td>Research Project</td><td>82</td><td>A</td></tr></table><p><b>Mean Grade: A- | GPA: 3.7</b></p>'}
+function examHTML(){
+let list=user.subjects.length?user.subjects:UNITS;
+return head('Exam Card')+'<p><b>Registered Units:</b></p><ol>'+list.map(s=>'<li>'+s+'</li>').join('')+'</ol><p style="margin-top:20px">Fee Balance: <b>KSh 12,500</b> of KSh 67,000</p><p style="margin-top:40px">Registrar Signature: ___________________</p>';
+}
+function downloadDoc(title,html){
+let w=window.open('','_blank');
+w.document.write('<html><head><title>'+title+'</title></head><body style="font-family:Arial;padding:35px">'+html+'<script>window.onload=function(){window.print()}<\/script></body></html>');
+w.document.close();
+}
+unitChecks.innerHTML=UNITS.map(u=>'<label style="display:block;margin:9px 0"><input type="checkbox" class="subj" value="'+u+'" checked style="width:auto"> '+u+'</label>').join('');
+refresh();
+</script>
+</body>
+</html>
