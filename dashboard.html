@@ -39,6 +39,7 @@ th{background:#0f172a;color:#38bdf8}
 .avatar{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#0284c7,#14b8a6);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:bold;color:#fff;margin-bottom:12px}
 .progress{height:12px;background:#0f172a;border-radius:8px;overflow:hidden;margin-top:10px}
 .progress div{height:100%;background:linear-gradient(90deg,#0284c7,#14b8a6)}
+#loading{text-align:center;padding:80px 20px;font-size:18px}
 @media(max-width:600px){.big{font-size:24px}header b{font-size:16px}}
 </style>
 </head>
@@ -64,18 +65,20 @@ th{background:#0f172a;color:#38bdf8}
 <button class="logout" onclick="logout()">🚪 Logout</button>
 </aside>
 
-<main>
+<div id="loading">Loading your dashboard...</div>
+
+<main id="mainContent" class="hidden">
 <section id="p-home">
 <div class="grid">
 <div class="box"><div class="avatar" id="avatar">S</div><div class="big" id="dName" style="font-size:22px"></div><p id="dAdm"></p><p id="dCourse" class="blue"></p><p id="dLevel"></p></div>
-<div class="box"><h3>FEE BALANCE</h3><div class="big red">KSh 12,500</div><p>Total fees: KSh 67,000<br>Paid: KSh 54,500</p><div class="progress"><div style="width:81%"></div></div><p style="margin-top:8px">81% paid</p></div>
+<div class="box"><h3>FEE BALANCE</h3><div class="big red" id="feeBalance"></div><p id="feeInfo"></p><div class="progress"><div id="feeBar"></div></div><p style="margin-top:8px" id="feePercent"></p></div>
 <div class="box"><h3>SEMESTER REPORTING</h3><p id="reportStatus"></p></div>
 <div class="box"><h3>EXAM STATUS</h3><p id="examStatus">Not registered yet</p></div>
 </div>
 <div class="panel">
 <h2>📢 College Notices</h2>
 <div class="notice"><b>Reporting:</b> Pay at least KSh 20,000, then report online for your semester.</div>
-<div class="notice"><b>Fees:</b> Clear at least 70% of KSh 67,000 to download your exam card.</div>
+<div class="notice"><b>Fees:</b> Clear at least 70% of your fees to download your exam card.</div>
 <div class="notice"><b>Attachment:</b> Diploma and Certificate students, submit attachment letters to your HOD.</div>
 </div>
 </section>
@@ -85,7 +88,7 @@ th{background:#0f172a;color:#38bdf8}
 <h2>👤 My Profile</h2>
 <div class="avatar" id="avatar2">S</div>
 <label>Full Name</label><input id="pfName">
-<label>Email</label><input id="pfEmail" type="email">
+<label>Email (cannot change)</label><input id="pfEmail" disabled>
 <label>Phone Number</label><input id="pfPhone">
 <label>Level of Study</label>
 <select id="pfLevel" onchange="fillCourses()">
@@ -104,10 +107,10 @@ th{background:#0f172a;color:#38bdf8}
 <div class="panel">
 <h2>💰 Fee Statement</h2>
 <table>
-<tr><th>Date</th><th>Description</th><th>Amount</th><th>Balance</th></tr>
-<tr><td>05 Jan 2026</td><td>Semester Fees</td><td>KSh 67,000</td><td>KSh 67,000</td></tr>
-<tr><td>08 Jan 2026</td><td>M-Pesa Payment</td><td>- KSh 35,000</td><td>KSh 32,000</td></tr>
-<tr><td>02 Feb 2026</td><td>Bank Payment</td><td>- KSh 19,500</td><td>KSh 12,500</td></tr>
+<tr><th>Description</th><th>Amount</th></tr>
+<tr><td>Total Fees</td><td id="stTotal"></td></tr>
+<tr><td>Paid</td><td id="stPaid"></td></tr>
+<tr><td><b>Balance</b></td><td><b id="stBalance"></b></td></tr>
 </table>
 <button class="btn" onclick="downloadDoc('Fee Statement',feeHTML())">⬇ Download Statement PDF</button>
 <a href="https://wa.me/254711367728" target="_blank"><button class="btn btn3">Ask on WhatsApp</button></a>
@@ -212,7 +215,21 @@ th{background:#0f172a;color:#38bdf8}
 </section>
 </main>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+firebase.initializeApp({
+apiKey:"AIzaSyDhfRMRt8aI0M_5vW_tQlLoh6VJiubhhFk",
+authDomain:"ariseshinecollege-87a82.firebaseapp.com",
+projectId:"ariseshinecollege-87a82",
+storageBucket:"ariseshinecollege-87a82.firebasestorage.app",
+messagingSenderId:"227425768463",
+appId:"1:227425768463:web:8ecfabfedc15427cee7f7a"
+});
+const auth=firebase.auth();
+const db=firebase.firestore();
+
 const COURSES={
 Artisan:["Electrical Installation","Plumbing","Welding and Fabrication","Motor Vehicle Mechanics","Hair Dressing and Beauty Therapy","Fashion Design and Tailoring","Carpentry and Joinery","Masonry","Food and Beverage Production"],
 Certificate:["Business Management","Information Technology","Social Work and Community Development","Human Resource Management","Supply Chain Management","Journalism and Mass Communication","Tourism Management","Hospitality Management","Electrical Engineering","Plumbing Technology","Fashion Design","Beauty Therapy","Nutrition and Dietetics","Community Health"],
@@ -220,16 +237,27 @@ Diploma:["Business Management","Information Communication Technology","Computer 
 };
 const DUR={Artisan:"6 Months",Certificate:"2 Years",Diploma:"3 Years"};
 const UNITS=["Communication Skills","ICT / Computer Applications","Entrepreneurship","Core Unit 1","Core Unit 2","Research Project"];
+let user=null,uid=null;
+const money=n=>'KSh '+Number(n||0).toLocaleString();
 
-let adm=localStorage.getItem('asc_session');
-let data=adm?localStorage.getItem('asc_'+adm):null;
-if(!data){location.href='index.html'}
-let user=JSON.parse(data);
+auth.onAuthStateChanged(async function(fbUser){
+if(!fbUser){location.href='index.html';return}
+uid=fbUser.uid;
+let doc=await db.collection('students').doc(uid).get();
+if(!doc.exists){location.href='index.html';return}
+user=doc.data();
+user.subjects=user.subjects||[];
+loading.classList.add('hidden');
+mainContent.classList.remove('hidden');
+unitChecks.innerHTML=UNITS.map(u=>'<label style="display:block;margin:9px 0"><input type="checkbox" class="subj" value="'+u+'" '+(user.subjects.includes(u)?'checked':'')+' style="width:auto"> '+u+'</label>').join('');
+refresh();
+});
 
-function fillCourses(){
-pfCourse.innerHTML=COURSES[pfLevel.value].map(c=>'<option>'+c+'</option>').join('');
+async function save(fields){
+Object.assign(user,fields);
+await db.collection('students').doc(uid).update(fields);
 }
-function save(){localStorage.setItem('asc_'+user.adm,JSON.stringify(user))}
+function fillCourses(){pfCourse.innerHTML=COURSES[pfLevel.value].map(c=>'<option>'+c+'</option>').join('')}
 function refresh(){
 let initial=user.name.trim()[0].toUpperCase();
 avatar.textContent=initial;avatar2.textContent=initial;
@@ -238,6 +266,13 @@ dName.textContent=user.name;
 dAdm.textContent='Adm No: '+user.adm;
 dCourse.textContent=user.course;
 dLevel.textContent=user.level+' · '+DUR[user.level];
+let total=user.totalFees||67000,paid=user.paidFees||0,balance=total-paid;
+let percent=total?Math.round(paid/total*100):0;
+feeBalance.textContent=money(balance);
+feeInfo.innerHTML='Total fees: '+money(total)+'<br>Paid: '+money(paid);
+feeBar.style.width=percent+'%';
+feePercent.textContent=percent+'% paid';
+stTotal.textContent=money(total);stPaid.textContent=money(paid);stBalance.textContent=money(balance);
 pfName.value=user.name;pfEmail.value=user.email;pfPhone.value=user.phone||'';
 pfLevel.value=user.level;fillCourses();pfCourse.value=user.course;pfAdm.value=user.adm;
 courseInfo.innerHTML='<b>Course:</b> '+user.course+'<br><b>Level:</b> '+user.level+'<br><b>Duration:</b> '+DUR[user.level]+'<br><b>Admission No:</b> '+user.adm;
@@ -248,17 +283,15 @@ let total=user.level==='Artisan'?1:user.level==='Certificate'?4:6;
 repSemester.innerHTML='';
 for(let i=1;i<=total;i++){repSemester.innerHTML+='<option>Semester '+i+'</option>'}
 }
-function saveProfile(){
-user.name=pfName.value.trim()||user.name;
-user.email=pfEmail.value.trim();user.phone=pfPhone.value.trim();
-user.level=pfLevel.value;user.course=pfCourse.value;
-save();refresh();pfMsg.textContent='✅ Profile updated successfully.';
+async function saveProfile(){
+await save({name:pfName.value.trim()||user.name,phone:pfPhone.value.trim(),level:pfLevel.value,course:pfCourse.value});
+refresh();pfMsg.textContent='✅ Profile updated successfully.';
 }
 function updateStatus(){
-reportStatus.innerHTML=user.reported?'<span class="badge ok">Reported Online</span><p style="margin-top:10px">'+user.repSemester+'<br>'+(user.repStay==='Hostel'?'🏫 Hostel':'🚌 Commuter')+'<br>Paid: KSh '+Number(user.repAmount).toLocaleString()+'</p>':'<span class="badge no">Not Reported</span>';
+reportStatus.innerHTML=user.reported?'<span class="badge ok">Reported Online</span><p style="margin-top:10px">'+user.repSemester+'<br>'+(user.repStay==='Hostel'?'🏫 Hostel':'🚌 Commuter')+'<br>Paid: '+money(user.repAmount)+'</p>':'<span class="badge no">Not Reported</span>';
 if(user.reported){
 term2Cell.innerHTML='<span class="badge ok">Reported Online</span>';
-term2Date.textContent=new Date().toLocaleDateString();
+term2Date.textContent=user.repDate||new Date().toLocaleDateString();
 repSemCell.textContent=user.repSemester;
 repStayCell.textContent=user.repStay;
 }
@@ -273,41 +306,44 @@ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
 document.getElementById('p-'+id).classList.remove('hidden');
 toggleMenu(false);window.scrollTo(0,0);
 }
-function logout(){
-localStorage.removeItem('asc_session');
+async function logout(){
+await auth.signOut();
 location.href='index.html';
 }
-function reportOnline(){
+async function reportOnline(){
 let amount=Number(repAmount.value);
 if(amount<20000){repMsg.innerHTML='<span class="badge no">You must pay at least KSh 20,000 to report</span>';return}
 if(repCode.value.trim().length<6){repMsg.innerHTML='<span class="badge no">Enter a valid M-Pesa code</span>';return}
-user.reported=true;user.repSemester=repSemester.value;user.repStay=repStay.value;user.repAmount=amount;
-save();updateStatus();
+await save({reported:true,repSemester:repSemester.value,repStay:repStay.value,repAmount:amount,repCode:repCode.value.trim(),repDate:new Date().toLocaleDateString()});
+updateStatus();
 repMsg.innerHTML='<span class="badge ok">✅ Reported successfully for '+user.repSemester+' as '+user.repStay+'</span>';
 }
-function registerExams(){
-user.subjects=[...document.querySelectorAll('.subj:checked')].map(x=>x.value);
-if(!user.subjects.length){examMsg.textContent='Select at least one unit.';return}
-save();updateStatus();
-examMsg.innerHTML='<span class="badge ok">Registered for '+user.subjects.length+' units</span>';
+async function registerExams(){
+let subjects=[...document.querySelectorAll('.subj:checked')].map(x=>x.value);
+if(!subjects.length){examMsg.textContent='Select at least one unit.';return}
+await save({subjects:subjects});
+updateStatus();
+examMsg.innerHTML='<span class="badge ok">Registered for '+subjects.length+' units</span>';
 }
 function sendEmail(){
 location.href='mailto:arise@gmail.com?subject='+encodeURIComponent(mailSubject.value||'Student Enquiry')+'&body='+encodeURIComponent(mailBody.value+'\n\nFrom: '+user.name+' ('+user.adm+')');
 }
 function head(title){return '<div style="text-align:center;border-bottom:3px solid #0284c7;padding-bottom:14px"><h1 style="color:#075985">🎓 Arise and Shine College</h1><p>arise@gmail.com | 0711 367 728</p><h2>'+title+'</h2></div><p style="margin:16px 0"><b>Name:</b> '+user.name+'<br><b>Adm No:</b> '+user.adm+'<br><b>Course:</b> '+user.course+' ('+user.level+', '+DUR[user.level]+')<br><b>Date:</b> '+new Date().toLocaleDateString()+'</p>'}
-function feeHTML(){return head('Fee Statement')+'<table border="1" cellspacing="0" cellpadding="10" width="100%"><tr><th>Description</th><th>Amount</th></tr><tr><td>Total Fees</td><td>KSh 67,000</td></tr><tr><td>Paid</td><td>KSh 54,500</td></tr><tr><td><b>Balance</b></td><td><b>KSh 12,500</b></td></tr></table>'}
+function feeHTML(){
+let total=user.totalFees||67000,paid=user.paidFees||0;
+return head('Fee Statement')+'<table border="1" cellspacing="0" cellpadding="10" width="100%"><tr><th>Description</th><th>Amount</th></tr><tr><td>Total Fees</td><td>'+money(total)+'</td></tr><tr><td>Paid</td><td>'+money(paid)+'</td></tr><tr><td><b>Balance</b></td><td><b>'+money(total-paid)+'</b></td></tr></table>';
+}
 function resultHTML(){return head('Transcript')+'<table border="1" cellspacing="0" cellpadding="10" width="100%"><tr><th>Unit</th><th>Marks</th><th>Grade</th></tr><tr><td>Communication Skills</td><td>78</td><td>A-</td></tr><tr><td>ICT</td><td>85</td><td>A</td></tr><tr><td>Entrepreneurship</td><td>74</td><td>B+</td></tr><tr><td>Core Unit 1</td><td>80</td><td>A-</td></tr><tr><td>Core Unit 2</td><td>69</td><td>B</td></tr><tr><td>Research Project</td><td>82</td><td>A</td></tr></table><p><b>Mean Grade: A- | GPA: 3.7</b></p>'}
 function examHTML(){
 let list=user.subjects.length?user.subjects:UNITS;
-return head('Exam Card')+'<p><b>Registered Units:</b></p><ol>'+list.map(s=>'<li>'+s+'</li>').join('')+'</ol><p style="margin-top:20px">Fee Balance: <b>KSh 12,500</b> of KSh 67,000</p><p style="margin-top:40px">Registrar Signature: ___________________</p>';
+let total=user.totalFees||67000,paid=user.paidFees||0;
+return head('Exam Card')+'<p><b>Registered Units:</b></p><ol>'+list.map(s=>'<li>'+s+'</li>').join('')+'</ol><p style="margin-top:20px">Fee Balance: <b>'+money(total-paid)+'</b> of '+money(total)+'</p><p style="margin-top:40px">Registrar Signature: ___________________</p>';
 }
 function downloadDoc(title,html){
 let w=window.open('','_blank');
 w.document.write('<html><head><title>'+title+'</title></head><body style="font-family:Arial;padding:35px">'+html+'<script>window.onload=function(){window.print()}<\/script></body></html>');
 w.document.close();
 }
-unitChecks.innerHTML=UNITS.map(u=>'<label style="display:block;margin:9px 0"><input type="checkbox" class="subj" value="'+u+'" checked style="width:auto"> '+u+'</label>').join('');
-refresh();
 </script>
 </body>
 </html>
