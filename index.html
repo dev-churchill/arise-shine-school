@@ -21,6 +21,7 @@ h1{text-align:center;color:#f8fafc;font-size:26px}
 .tabs button{flex:1;padding:11px;border-radius:9px;background:transparent;font-weight:bold;color:#94a3b8}
 .tabs .on{background:#0ea5e9;color:#fff}
 .main-btn{width:100%;padding:14px;border-radius:12px;background:linear-gradient(90deg,#0284c7,#14b8a6);color:#fff;font-size:16px;font-weight:bold}
+.main-btn:disabled{opacity:.6}
 .msg{text-align:center;margin-top:12px;font-size:14px;color:#f87171}
 </style>
 </head>
@@ -40,7 +41,7 @@ h1{text-align:center;color:#f8fafc;font-size:26px}
 <input id="loginAdm" placeholder="e.g. BBC/2026/002">
 <label>Password</label>
 <input id="loginPass" type="password" placeholder="Your password">
-<button class="main-btn" onclick="login()">Login to Dashboard</button>
+<button class="main-btn" id="loginBtn" onclick="login()">Login to Dashboard</button>
 </div>
 
 <div id="signupForm" class="hidden">
@@ -61,22 +62,34 @@ h1{text-align:center;color:#f8fafc;font-size:26px}
 <label>Course</label>
 <select id="suCourse"></select>
 <label>Create Password</label>
-<input id="suPass" type="password" placeholder="Minimum 4 characters">
-<button class="main-btn" onclick="signup()">Create Account</button>
+<input id="suPass" type="password" placeholder="Minimum 6 characters">
+<button class="main-btn" id="signupBtn" onclick="signup()">Create Account</button>
 </div>
 <p class="msg" id="msg"></p>
 </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+firebase.initializeApp({
+apiKey:"AIzaSyDhfRMRt8aI0M_5vW_tQlLoh6VJiubhhFk",
+authDomain:"ariseshinecollege-87a82.firebaseapp.com",
+projectId:"ariseshinecollege-87a82",
+storageBucket:"ariseshinecollege-87a82.firebasestorage.app",
+messagingSenderId:"227425768463",
+appId:"1:227425768463:web:8ecfabfedc15427cee7f7a"
+});
+const auth=firebase.auth();
+const db=firebase.firestore();
+
 const COURSES={
 Artisan:["Electrical Installation","Plumbing","Welding and Fabrication","Motor Vehicle Mechanics","Hair Dressing and Beauty Therapy","Fashion Design and Tailoring","Carpentry and Joinery","Masonry","Food and Beverage Production"],
 Certificate:["Business Management","Information Technology","Social Work and Community Development","Human Resource Management","Supply Chain Management","Journalism and Mass Communication","Tourism Management","Hospitality Management","Electrical Engineering","Plumbing Technology","Fashion Design","Beauty Therapy","Nutrition and Dietetics","Community Health"],
 Diploma:["Business Management","Information Communication Technology","Computer Science","Human Resource Management","Supply Chain Management","Social Work and Community Development","Journalism and Mass Communication","Tourism and Travel Management","Hospitality Management","Electrical and Electronics Engineering","Civil Engineering","Mechanical Engineering","Automotive Engineering","Fashion Design and Garment Making","Nutrition and Dietetics","Community Health and Development","Project Management","Public Relations","Criminology and Security Studies"]
 };
-function fillCourses(){
-suCourse.innerHTML=COURSES[suLevel.value].map(c=>'<option>'+c+'</option>').join('');
-}
+function fillCourses(){suCourse.innerHTML=COURSES[suLevel.value].map(c=>'<option>'+c+'</option>').join('')}
 fillCourses();
 function showTab(t){
 loginForm.classList.toggle('hidden',t!=='login');
@@ -84,21 +97,41 @@ signupForm.classList.toggle('hidden',t!=='signup');
 tabLogin.classList.toggle('on',t==='login');
 tabSignup.classList.toggle('on',t==='signup');
 }
-function signup(){
+function showMsg(text,ok){msg.textContent=text;msg.style.color=ok?'#4ade80':'#f87171'}
+
+async function signup(){
 let name=suName.value.trim(),adm=suAdm.value.trim(),email=suEmail.value.trim(),phone=suPhone.value.trim();
-if(!name||!adm||!email||suPass.value.length<4){msg.textContent='Fill all fields. Password needs 4+ characters.';return}
-localStorage.setItem('asc_'+adm,JSON.stringify({name,adm,email,phone,level:suLevel.value,course:suCourse.value,pass:suPass.value,reported:false,subjects:[]}));
-msg.style.color='#4ade80';msg.textContent='Account created. Now login.';
-showTab('login');loginAdm.value=adm;
-}
-function login(){
-let adm=loginAdm.value.trim();
-let data=localStorage.getItem('asc_'+adm);
-if(!data){msg.textContent='Account not found. Sign up first.';return}
-let user=JSON.parse(data);
-if(user.pass!==loginPass.value){msg.textContent='Wrong password.';return}
-localStorage.setItem('asc_session',adm);
+if(!name||!adm||!email||suPass.value.length<6){showMsg('Fill all fields. Password needs 6+ characters.');return}
+signupBtn.disabled=true;signupBtn.textContent='Creating account...';
+try{
+let existing=await db.collection('students').where('adm','==',adm).get();
+if(!existing.empty){showMsg('That Admission Number is already registered. Login instead.');return}
+let cred=await auth.createUserWithEmailAndPassword(email,suPass.value);
+await db.collection('students').doc(cred.user.uid).set({
+name:name,adm:adm,email:email,phone:phone,
+level:suLevel.value,course:suCourse.value,
+reported:false,subjects:[],
+totalFees:67000,paidFees:54500,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+showMsg('Account created. Opening dashboard...',true);
 location.href='dashboard.html';
+}catch(e){showMsg(e.message)}
+finally{signupBtn.disabled=false;signupBtn.textContent='Create Account'}
+}
+
+async function login(){
+let adm=loginAdm.value.trim();
+if(!adm||!loginPass.value){showMsg('Enter Admission Number and password.');return}
+loginBtn.disabled=true;loginBtn.textContent='Logging in...';
+try{
+let snap=await db.collection('students').where('adm','==',adm).limit(1).get();
+if(snap.empty){showMsg('Account not found. Sign up first.');return}
+let email=snap.docs[0].data().email;
+await auth.signInWithEmailAndPassword(email,loginPass.value);
+location.href='dashboard.html';
+}catch(e){showMsg('Wrong password or account error. Try again.')}
+finally{loginBtn.disabled=false;loginBtn.textContent='Login to Dashboard'}
 }
 </script>
 </body>
