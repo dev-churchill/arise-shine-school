@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arise and Shine School Portal</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#eef2ff;color:#1e293b}
+button{cursor:pointer;border:none}
+input,select{width:100%;padding:13px;margin:8px 0 14px;border:1px solid #cbd5e1;border-radius:10px;font-size:15px}
+label{font-size:14px;font-weight:bold}
+.auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#1e1b4b,#312e81 55%,#0ea5e9)}
+.card{background:#fff;width:100%;max-width:430px;border-radius:22px;padding:30px;box-shadow:0 20px 50px #0006;animation:up .5s}
+@keyframes up{from{opacity:0;transform:translateY(25px)}to{opacity:1}}
+.logo{text-align:center;font-size:52px}
+h1{text-align:center;color:#312e81;font-size:27px}
+.motto{text-align:center;color:#64748b;margin:6px 0 22px}
+.tabs{display:flex;background:#e2e8f0;border-radius:12px;padding:4px;margin-bottom:20px}
+.tabs button{flex:1;padding:11px;border-radius:9px;background:transparent;font-weight:bold}
+.tabs .on{background:#4f46e5;color:#fff}
+.main-btn{width:100%;padding:14px;border-radius:12px;background:linear-gradient(90deg,#4f46e5,#0ea5e9);color:#fff;font-size:16px;font-weight:bold}
+.msg{text-align:center;margin-top:12px;font-size:14px;color:#dc2626}
+.hidden{display:none}
+header{background:#312e81;color:#fff;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header b{font-size:19px}
+.logout{background:#ef4444;color:#fff;padding:9px 18px;border-radius:9px;font-weight:bold}
+nav{display:flex;gap:8px;overflow-x:auto;padding:14px 5%;background:#fff}
+nav button{white-space:nowrap;padding:10px 16px;border-radius:20px;background:#e2e8f0;font-weight:bold}
+nav .on{background:#4f46e5;color:#fff}
+main{padding:22px 5%;max-width:1100px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.box{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 16px #0001}
+.box h3{color:#64748b;font-size:14px;margin-bottom:8px}
+.big{font-size:29px;font-weight:bold;color:#312e81}
+.green{color:#16a34a}.red{color:#dc2626}
+.panel{background:#fff;border-radius:16px;padding:24px;margin-top:18px;box-shadow:0 4px 16px #0001}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:14px}
+th,td{padding:11px;border-bottom:1px solid #e2e8f0;text-align:left}
+th{background:#eef2ff}
+.btn{padding:11px 18px;border-radius:10px;background:#4f46e5;color:#fff;font-weight:bold;margin:10px 8px 0 0}
+.btn2{background:#0ea5e9}.btn3{background:#16a34a}
+.badge{padding:5px 12px;border-radius:14px;font-size:13px;font-weight:bold}
+.ok{background:#dcfce7;color:#166534}.no{background:#fee2e2;color:#991b1b}
+.notice{border-left:4px solid #f59e0b;background:#fffbeb;padding:14px;border-radius:8px;margin-top:12px}
+</style>
+</head>
+<body>
+
+<div id="authPage" class="auth">
+<div class="card">
+<div class="logo">🎓</div>
+<h1>Arise and Shine</h1>
+<p class="motto">School Student Portal</p>
+<div class="tabs">
+<button id="tabLogin" class="on" onclick="showTab('login')">Login</button>
+<button id="tabSignup" onclick="showTab('signup')">Sign Up</button>
+</div>
+
+<div id="loginForm">
+<label>Admission Number</label>
+<input id="loginAdm" placeholder="e.g. AS/2026/001">
+<label>Password</label>
+<input id="loginPass" type="password" placeholder="Your password">
+<button class="main-btn" onclick="login()">Login to Dashboard</button>
+</div>
+
+<div id="signupForm" class="hidden">
+<label>Full Name</label>
+<input id="suName" placeholder="e.g. Mary Achieng">
+<label>Admission Number</label>
+<input id="suAdm" placeholder="e.g. AS/2026/001">
+<label>Email</label>
+<input id="suEmail" type="email" placeholder="student@email.com">
+<label>Class / Course</label>
+<select id="suClass">
+<option>Form 1</option><option>Form 2</option><option>Form 3</option><option>Form 4</option>
+<option>Grade 10</option><option>Diploma</option><option>Certificate</option>
+</select>
+<label>Create Password</label>
+<input id="suPass" type="password" placeholder="Minimum 4 characters">
+<button class="main-btn" onclick="signup()">Create Account</button>
+</div>
+<p class="msg" id="msg"></p>
+</div>
+</div>
+
+<div id="dashPage" class="hidden">
+<header>
+<b>🎓 Arise and Shine Portal</b>
+<span id="hello"></span>
+<button class="logout" onclick="logout()">Logout</button>
+</header>
+
+<nav id="menu">
+<button class="on" onclick="page('home',this)">🏠 Dashboard</button>
+<button onclick="page('fees',this)">💰 Fees</button>
+<button onclick="page('results',this)">📊 Results</button>
+<button onclick="page('exams',this)">📝 Exams</button>
+<button onclick="page('reporting',this)">✅ Reporting</button>
+<button onclick="page('timetable',this)">🕒 Timetable</button>
+<button onclick="page('contact',this)">📩 Contact School</button>
+</nav>
+
+<main>
+<section id="p-home">
+<div class="grid">
+<div class="box"><h3>STUDENT</h3><div class="big" id="dName" style="font-size:22px"></div><p id="dAdm"></p><p id="dClass"></p></div>
+<div class="box"><h3>FEE BALANCE</h3><div class="big red">KSh 12,500</div><p>Total fees: KSh 45,000<br>Paid: KSh 32,500</p></div>
+<div class="box"><h3>SEMESTER REPORTING</h3><p id="reportStatus"></p></div>
+<div class="box"><h3>EXAM STATUS</h3><p id="examStatus">Not registered yet</p></div>
+</div>
+<div class="panel">
+<h2>📢 School Notices</h2>
+<div class="notice"><b>Opening Date:</b> School opens on Monday. Report online before arrival.</div>
+<div class="notice"><b>Fees:</b> Clear at least 70% of fees before exams to get your exam card.</div>
+<div class="notice"><b>Exams:</b> End of term exams start in 3 weeks. Register early.</div>
+</div>
+</section>
+
+<section id="p-fees" class="hidden">
+<div class="panel">
+<h2>💰 Fee Statement</h2>
+<table>
+<tr><th>Date</th><th>Description</th><th>Amount</th><th>Balance</th></tr>
+<tr><td>05 Jan 2026</td><td>Term Fees</td><td>KSh 45,000</td><td>KSh 45,000</td></tr>
+<tr><td>08 Jan 2026</td><td>M-Pesa Payment</td><td>- KSh 20,000</td><td>KSh 25,000</td></tr>
+<tr><td>02 Feb 2026</td><td>Bank Payment</td><td>- KSh 12,500</td><td>KSh 12,500</td></tr>
+</table>
+<button class="btn" onclick="downloadDoc('Fee Statement',feeHTML())">⬇ Download Statement PDF</button>
+<a href="https://wa.me/254711367728?text=Hello%20Arise%20and%20Shine,%20I%20have%20a%20fee%20question" target="_blank"><button class="btn btn3">Ask on WhatsApp</button></a>
+</div>
+</section>
+
+<section id="p-results" class="hidden">
+<div class="panel">
+<h2>📊 Report Card</h2>
+<table>
+<tr><th>Subject</th><th>Marks</th><th>Grade</th><th>Remark</th></tr>
+<tr><td>Mathematics</td><td>78</td><td>A-</td><td>Very Good</td></tr>
+<tr><td>English</td><td>82</td><td>A</td><td>Excellent</td></tr>
+<tr><td>Kiswahili</td><td>74</td><td>B+</td><td>Good</td></tr>
+<tr><td>Biology</td><td>80</td><td>A-</td><td>Very Good</td></tr>
+<tr><td>Chemistry</td><td>69</td><td>B</td><td>Good</td></tr>
+<tr><td>History</td><td>85</td><td>A</td><td>Excellent</td></tr>
+</table>
+<p style="margin-top:14px"><b>Mean Grade: A- &nbsp;|&nbsp; Position: 5 / 42</b></p>
+<button class="btn" onclick="downloadDoc('Report Card',resultHTML())">⬇ Download Report Card PDF</button>
+<button class="btn btn2" onclick="downloadDoc('Transcript',resultHTML())">⬇ Download Transcript PDF</button>
+</div>
+</section>
+
+<section id="p-exams" class="hidden">
+<div class="panel">
+<h2>📝 Exam Registration</h2>
+<p style="margin:10px 0">Select your subjects, then register. Your exam card will be generated.</p>
+<label><input type="checkbox" class="subj" value="Mathematics" checked style="width:auto"> Mathematics</label><br>
+<label><input type="checkbox" class="subj" value="English" checked style="width:auto"> English</label><br>
+<label><input type="checkbox" class="subj" value="Kiswahili" checked style="width:auto"> Kiswahili</label><br>
+<label><input type="checkbox" class="subj" value="Biology" checked style="width:auto"> Biology</label><br>
+<label><input type="checkbox" class="subj" value="Chemistry" style="width:auto"> Chemistry</label><br>
+<label><input type="checkbox" class="subj" value="History" style="width:auto"> History</label><br>
+<button class="btn" onclick="registerExams()">Register for Exams</button>
+<button class="btn btn2" onclick="downloadDoc('Exam Card',examHTML())">⬇ Download Exam Card PDF</button>
+<p id="examMsg" style="margin-top:12px"></p>
+</div>
+</section>
+
+<section id="p-reporting" class="hidden">
+<div class="panel">
+<h2>✅ Semester Reporting</h2>
+<table>
+<tr><th>Semester</th><th>Status</th><th>Date</th></tr>
+<tr><td>Term 1 2026</td><td><span class="badge ok">Reported Online</span></td><td>05 Jan 2026</td></tr>
+<tr><td>Term 2 2026</td><td id="term2Cell"><span class="badge no">Not Reported</span></td><td id="term2Date">-</td></tr>
+</table>
+<button class="btn btn3" onclick="reportOnline()">Report Online for Term 2</button>
+</div>
+</section>
+
+<section id="p-timetable" class="hidden">
+<div class="panel">
+<h2>🕒 Class Timetable</h2>
+<table>
+<tr><th>Day</th><th>8:00 AM</th><th>10:00 AM</th><th>12:00 PM</th><th>2:00 PM</th></tr>
+<tr><td>Monday</td><td>Maths</td><td>English</td><td>Biology</td><td>History</td></tr>
+<tr><td>Tuesday</td><td>Kiswahili</td><td>Chemistry</td><td>Maths</td><td>Games</td></tr>
+<tr><td>Wednesday</td><td>English</td><td>Biology</td><td>History</td><td>Maths</td></tr>
+<tr><td>Thursday</td><td>Chemistry</td><td>Maths</td><td>Kiswahili</td><td>Clubs</td></tr>
+<tr><td>Friday</td><td>History</td><td>English</td><td>Biology</td><td>Assembly</td></tr>
+</table>
+</div>
+</section>
+
+<section id="p-contact" class="hidden">
+<div class="panel">
+<h2>📩 Contact the School</h2>
+<p style="margin:12px 0">Email: <b>arise@gmail.com</b><br>Phone / WhatsApp: <b>0711 367 728</b></p>
+<label>Subject</label>
+<input id="mailSubject" placeholder="e.g. Fee balance question">
+<label>Your Message</label>
+<input id="mailBody" placeholder="Write your message here">
+<button class="btn" onclick="sendEmail()">✉️ Email the School</button>
+<a href="https://wa.me/254711367728" target="_blank"><button class="btn btn3">WhatsApp School</button></a>
+</div>
+</section>
+</main>
+</div>
+
+<script>
+let user=null;
+function showTab(t){
+document.getElementById('loginForm').classList.toggle('hidden',t!=='login');
+document.getElementById('signupForm').classList.toggle('hidden',t!=='signup');
+document.getElementById('tabLogin').classList.toggle('on',t==='login');
+document.getElementById('tabSignup').classList.toggle('on',t==='signup');
+}
+function signup(){
+let name=suName.value.trim(),adm=suAdm.value.trim(),email=suEmail.value.trim(),cls=suClass.value,pass=suPass.value;
+if(!name||!adm||!email||pass.length<4){msg.textContent='Fill all fields. Password needs 4+ characters.';return}
+localStorage.setItem('as_'+adm,JSON.stringify({name,adm,email,cls,pass,reported:false,subjects:[]}));
+msg.style.color='green';msg.textContent='Account created. Now login.';
+showTab('login');loginAdm.value=adm;
+}
+function login(){
+let data=localStorage.getItem('as_'+loginAdm.value.trim());
+if(!data){msg.textContent='Account not found. Sign up first.';return}
+user=JSON.parse(data);
+if(user.pass!==loginPass.value){msg.textContent='Wrong password.';return}
+openDash();
+}
+function save(){localStorage.setItem('as_'+user.adm,JSON.stringify(user))}
+function openDash(){
+authPage.classList.add('hidden');dashPage.classList.remove('hidden');
+hello.textContent='Hi, '+user.name.split(' ')[0];
+dName.textContent=user.name;dAdm.textContent='Adm No: '+user.adm;dClass.textContent=user.cls;
+updateStatus();
+}
+function updateStatus(){
+reportStatus.innerHTML=user.reported?'<span class="badge ok">Reported Online</span>':'<span class="badge no">Not Reported</span>';
+if(user.reported){term2Cell.innerHTML='<span class="badge ok">Reported Online</span>';term2Date.textContent=new Date().toLocaleDateString()}
+examStatus.innerHTML=user.subjects.length?'<span class="badge ok">Registered: '+user.subjects.length+' subjects</span>':'Not registered yet';
+}
+function logout(){user=null;dashPage.classList.add('hidden');authPage.classList.remove('hidden')}
+function page(id,btn){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById('p-'+id).classList.remove('hidden');
+document.querySelectorAll('#menu button').forEach(b=>b.classList.remove('on'));
+btn.classList.add('on');window.scrollTo(0,0);
+}
+function reportOnline(){user.reported=true;save();updateStatus();alert('You have reported online successfully.')}
+function registerExams(){
+user.subjects=[...document.querySelectorAll('.subj:checked')].map(x=>x.value);
+if(!user.subjects.length){examMsg.textContent='Select at least one subject.';return}
+save();updateStatus();
+examMsg.innerHTML='<span class="badge ok">Registered for '+user.subjects.length+' subjects</span>';
+}
+function sendEmail(){
+location.href='mailto:arise@gmail.com?subject='+encodeURIComponent(mailSubject.value||'Student Enquiry')+'&body='+encodeURIComponent(mailBody.value+'\n\nFrom: '+user.name+' ('+user.adm+')');
+}
+function head(title){return '<div style="text-align:center;border-bottom:3px solid #312e81;padding-bottom:14px"><h1 style="color:#312e81">🎓 Arise and Shine School</h1><p>arise@gmail.com | 0711 367 728</p><h2>'+title+'</h2></div><p style="margin:16px 0"><b>Name:</b> '+user.name+'<br><b>Adm No:</b> '+user.adm+'<br><b>Class:</b> '+user.cls+'<br><b>Date:</b> '+new Date().toLocaleDateString()+'</p>'}
+function feeHTML(){return head('Fee Statement')+'<table border="1" cellspacing="0" cellpadding="10" width="100%"><tr><th>Description</th><th>Amount</th></tr><tr><td>Term Fees</td><td>KSh 45,000</td></tr><tr><td>Paid</td><td>KSh 32,500</td></tr><tr><td><b>Balance</b></td><td><b>KSh 12,500</b></td></tr></table>'}
+function resultHTML(){return head('Report Card')+'<table border="1" cellspacing="0" cellpadding="10" width="100%"><tr><th>Subject</th><th>Marks</th><th>Grade</th></tr><tr><td>Mathematics</td><td>78</td><td>A-</td></tr><tr><td>English</td><td>82</td><td>A</td></tr><tr><td>Kiswahili</td><td>74</td><td>B+</td></tr><tr><td>Biology</td><td>80</td><td>A-</td></tr><tr><td>Chemistry</td><td>69</td><td>B</td></tr><tr><td>History</td><td>85</td><td>A</td></tr></table><p><b>Mean Grade: A- | Position: 5/42</b></p>'}
+function examHTML(){
+let list=user.subjects.length?user.subjects:['Mathematics','English','Kiswahili','Biology'];
+return head('Exam Card')+'<p><b>Registered Subjects:</b></p><ol>'+list.map(s=>'<li>'+s+'</li>').join('')+'</ol><p style="margin-top:20px">Fee Balance: <b>KSh 12,500</b></p><p style="margin-top:40px">Principal Signature: ___________________</p>';
+}
+function downloadDoc(title,html){
+let w=window.open('','_blank');
+w.document.write('<html><head><title>'+title+'</title></head><body style="font-family:Arial;padding:35px">'+html+'<script>window.onload=function(){window.print()}<\/script></body></html>');
+w.document.close();
+}
+</script>
+</body>
+</html>
